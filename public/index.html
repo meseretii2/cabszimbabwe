@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CABS Zimbabwe Quick Loan</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>CABS Zimbabwe Quick Loan</h1>
+      <p>USD Loan Calculator & Instant Processing (+263)</p>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="body">
+      <!-- STEP 1: ADJUST LOAN TUNER -->
+      <div id="step-1" class="step active">
+        <div class="step-title">1. Tune Your Loan</div>
+        <div class="step-sub">Adjust the tuner to select the loan amount you want ($100 up to $1,500), then tap Next.</div>
+
+        <div class="tuner-card">
+          <div class="tuner-label">Selected Loan Amount</div>
+          <div class="tuner-amount" id="tuner-display">$100</div>
+          <input type="range" id="loan-tuner" min="100" max="1500" step="10" value="100" oninput="updateTuner()" />
+          <div class="range-bounds">
+            <span>$100</span>
+            <span>$1,500</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loan-term">Repayment Period</label>
+          <select id="loan-term" onchange="updateTuner()">
+            <option value="1" data-rate="0.10">1 Month (10% Interest)</option>
+            <option value="2" data-rate="0.18">2 Months (18% Total Interest)</option>
+            <option value="3" data-rate="0.25">3 Months (25% Total Interest)</option>
+            <option value="6" data-rate="0.45">6 Months (45% Total Interest)</option>
+          </select>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>Principal:</span>
+            <span id="calc-principal">$100</span>
+          </div>
+          <div class="summary-row">
+            <span>Interest & Fee:</span>
+            <span id="calc-interest">$10</span>
+          </div>
+          <div class="summary-row">
+            <span>Monthly Installment:</span>
+            <span id="calc-monthly">$110</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total Repayment:</span>
+            <span id="calc-total">$110</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="goToDetails()">Next</button>
+      </div>
+
+      <!-- STEP 2: COUNTY NAME, COUNTY CODE & PHONE NUMBER -->
+      <div id="step-2" class="step">
+        <div class="step-title">2. Location & Phone Details</div>
+        <div class="step-sub">Enter your county/city name, county code, and phone number, then tap Next.</div>
+
+        <div class="form-group">
+          <label for="county-name">County / City Name</label>
+          <input type="text" id="county-name" value="Harare" placeholder="e.g. Harare" />
+          <div id="county-error" class="error-msg">Please enter your county or city name.</div>
+        </div>
+
+        <div class="form-group">
+          <div class="row-split">
+            <div>
+              <label for="county-code">County Code</label>
+              <input type="text" id="county-code" value="+263" placeholder="+263" />
+            </div>
+            <div>
+              <label for="phone-number">Phone Number</label>
+              <input type="tel" id="phone-number" placeholder="e.g. 772123456" />
+            </div>
+          </div>
+          <div id="code-error" class="error-msg">Enter a valid county code (e.g. +263).</div>
+          <div id="phone-error" class="error-msg">Enter a valid phone number.</div>
+        </div>
+
+        <button class="btn" onclick="goToConfirm()">Next</button>
+        <button class="btn btn-secondary" onclick="showStep(1)">Back</button>
+      </div>
+
+      <!-- STEP 3: CONFIRM APPLICATION -->
+      <div id="step-3" class="step">
+        <div class="step-title">3. Confirm Your Application</div>
+        <div class="step-sub">Check whether your application details are correct, then tap Next.</div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>County / City:</span>
+            <strong id="confirm-county">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>County Code:</span>
+            <strong id="confirm-code">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Phone Number:</span>
+            <strong id="confirm-phone">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Loan Amount:</span>
+            <span id="confirm-principal">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Repayment Period:</span>
+            <span id="confirm-term">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Monthly Installment:</span>
+            <span id="confirm-monthly">—</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total Repayment:</span>
+            <span id="confirm-total">—</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="goToPin()">Next</button>
+        <button class="btn btn-secondary" onclick="showStep(2)">Edit Details</button>
+      </div>
+
+      <!-- STEP 4: ENTER 4-DIGIT PIN -->
+      <div id="step-4" class="step">
+        <div class="step-title">4. Enter Your 4-Digit PIN</div>
+        <div class="step-sub">Enter your 4-digit PIN and submit to wait for admin approval.</div>
+
+        <div class="form-group">
+          <label for="pin-input">4-Digit PIN</label>
+          <input type="password" id="pin-input" class="code-input" inputmode="numeric" maxlength="4" placeholder="••••" />
+          <div id="pin-error" class="error-msg">Please enter a valid 4-digit numeric PIN.</div>
+        </div>
+
+        <div id="submit-error" class="error-msg" style="margin-bottom: 10px;"></div>
+        <button class="btn" id="pin-submit-btn" onclick="submitWithPin()">Submit PIN</button>
+        <button class="btn btn-secondary" onclick="showStep(3)">Back</button>
+      </div>
+
+      <!-- STEP 5: WAIT FOR ADMIN APPROVAL -->
+      <div id="step-5" class="step">
+        <div class="waiting-box">
+          <div class="spinner"></div>
+          <div class="step-title">Waiting for Admin Approval</div>
+          <p class="step-sub" style="margin-top: 8px;">
+            Application <strong id="waiting-ref">CABS-...</strong> is pending admin verification.<br />
+            Please wait while the admin reviews your request.
+          </p>
+          <div id="dev-helper-box" class="dev-box"></div>
+        </div>
+      </div>
+
+      <!-- STEP 6: ENTER 6-DIGIT OTP -->
+      <div id="step-6" class="step">
+        <div class="step-title">6. Enter 6-Digit OTP</div>
+        <div class="step-sub" id="otp-prompt-text">
+          Admin approved your request! Enter the 6-digit OTP code to continue.
+        </div>
+
+        <div class="form-group">
+          <label for="otp-input">6-Digit OTP Code</label>
+          <input type="text" id="otp-input" class="code-input" inputmode="numeric" maxlength="6" placeholder="000000" />
+          <div id="otp-error" class="error-msg">Please enter the 6-digit OTP code.</div>
+        </div>
+
+        <button class="btn" id="otp-verify-btn" onclick="submitOtp()">Verify 6-Digit OTP</button>
+      </div>
+
+      <!-- STEP 7: COMPLETED -->
+      <div id="step-7" class="step">
+        <div class="waiting-box">
+          <div class="success-icon">✓</div>
+          <div class="step-title">Application Verified</div>
+          <p class="step-sub" id="final-message" style="margin-top: 8px;">
+            Your CABS Zimbabwe loan application has been submitted and verified.
+          </p>
+          <button class="btn" onclick="resetPortal()">Apply Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
